@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  app:
+    build: .
+    container_name: securecrud_app
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+    networks:
+      - secure_net
+
+  mongo:
+    image: mongo:6
+    container_name: securecrud_db
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - secure_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: securecrud_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+    networks:
+      - secure_net
+
+networks:
+  secure_net:
+    driver: bridge
+
+volumes:
+  mongo_data:
